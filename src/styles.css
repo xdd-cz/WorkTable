@@ -1,0 +1,802 @@
+/* Work Table - home page */
+
+.workspace-leaf-content[data-type="work-table-home"] .view-content {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.wt-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0 !important;
+  overflow: hidden;
+  background: #002f9e;
+}
+
+.wt-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Base blue. The soft light overlay adds the darker corners and bands. */
+  background: #002f9e;
+}
+
+.wt-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 1280px;
+  height: 832px;
+  transform-origin: top left;
+  overflow: visible;
+  background: transparent;
+  color: #fff;
+  font-family: "Chelsea Market", "Comic Sans MS", cursive;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- artwork exported from the design file ---------- */
+
+.wt-art {
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.wt-art-deco-grid {
+  left: 29.94px;
+  top: 77.08px;
+  width: 1220.12px;
+  height: 677.84px;
+  z-index: 1;
+  opacity: 0.62;
+}
+
+.wt-art-deco-tile {
+  left: 336px;
+  top: 199px;
+  width: 306.62px;
+  height: 318.92px;
+  z-index: 1;
+  /* The art layer ignores the pointer by default. The tile must catch the
+     pointer so it can be dragged and its corner handles can show on hover. */
+  pointer-events: auto;
+}
+
+/* The slab and the word move together as one item. The box covers the slab
+   art. The clip-path follows the slab shape so the transparent part of the
+   box does not catch clicks meant for the tile behind it. */
+.wt-drag-group {
+  position: absolute;
+  left: -134px;
+  top: 414px;
+  width: 711px;
+  height: 727px;
+  z-index: 2;
+  clip-path: polygon(
+    1.8px 338.5px,
+    284.9px 8px,
+    315.3px 2px,
+    320.9px 2.5px,
+    452.6px 118px,
+    708px 364.8px,
+    709.2px 370.5px,
+    703px 423.4px,
+    448.1px 721px,
+    441.7px 721.4px,
+    2.3px 344.9px
+  );
+}
+
+.wt-drag-group .wt-art-deco-projects {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+/* Soft light overlay from the design (node "overay"). In the design frame
+   it multiplies everything with a deep blue map (dark in the left and the
+   corners, light at the top right). The map is stored at 2x size (2560x1664)
+   as an opaque RGB multiply map. It sits on the stage, under the canvas, and
+   is stretched over the WHOLE pane so it is never letterboxed. It tints the
+   page background; the cards, pills, slab, tile and phone have the tint baked
+   into their colours so the white text stays crisp white. */
+.wt-stage-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: var(--wt-asset-overlay);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  mix-blend-mode: multiply;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- drag, drop and rotation ---------- */
+
+/* The design angle of an object lives in --wt-rot. A turn by the corner
+   handles adds --wt-rot-extra. Both are one transform, so the drag offset
+   (the translate property) stays separate. */
+[data-drag] {
+  cursor: grab;
+  touch-action: none;
+  transform: rotate(calc(var(--wt-rot, 0deg) + var(--wt-rot-extra, 0deg)));
+  transform-origin: center center;
+  transition: scale 170ms ease, box-shadow 170ms ease, filter 170ms ease;
+}
+
+/* A grabbed object lifts off the table: it grows a little, it takes a higher
+   layer, and the shadow on the ground becomes longer and softer. */
+[data-drag].wt-dragging {
+  cursor: grabbing !important;
+  user-select: none;
+  z-index: 60 !important;
+  scale: 1.045;
+  --wt-shadow: -20px -44px 30px rgba(0, 0, 0, 0.5), -4px -10px 14px rgba(0, 0, 0, 0.32);
+}
+
+[data-drag].wt-dragging.wt-art,
+[data-drag].wt-dragging .wt-art,
+[data-drag].wt-dragging.wt-drag-group {
+  filter: drop-shadow(-16px -32px 22px rgba(0, 0, 0, 0.5));
+}
+
+[data-drag].wt-dragging > .wt-rot-handles {
+  pointer-events: none;
+}
+
+/* Invisible corner zones. The round arrow pointer says that a turn is
+   possible; no dot is drawn on the design. */
+.wt-rot-handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.wt-rot-handle {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 13a6.5 6.5 0 1 0 2.2-4.9" stroke="rgba(0,0,0,0.55)" stroke-width="5"/><path d="M6.5 13a6.5 6.5 0 1 0 2.2-4.9" stroke="white" stroke-width="2.6"/><path d="M7.6 3.4v4.9h4.9" stroke="rgba(0,0,0,0.55)" stroke-width="5"/><path d="M7.6 3.4v4.9h4.9" stroke="white" stroke-width="2.6"/></g></svg>') 13 13, grab;
+}
+
+.wt-rot-tl {
+  left: 2px;
+  top: 2px;
+}
+
+.wt-rot-tr {
+  right: 2px;
+  top: 2px;
+}
+
+.wt-rot-br {
+  right: 2px;
+  bottom: 2px;
+}
+
+.wt-rot-bl {
+  left: 2px;
+  bottom: 2px;
+}
+
+.wt-word {
+  position: absolute;
+  left: 214px;
+  top: 265px;
+  transform: translate(-50%, -50%) rotate(-46deg);
+  font-family: "Chelsea Market", "Comic Sans MS", cursive;
+  font-size: 35px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 7px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+
+/* ---------- heading ---------- */
+
+.wt-welcome {
+  position: absolute;
+  left: 101.31px;
+  top: 143.31px;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 48px;
+  color: #fff;
+  z-index: 2;
+  text-shadow: -3px -5px 8px rgba(2, 6, 42, 0.3);
+}
+
+/* ---------- segmented progress bars ---------- */
+
+/* Design: a 3D box 293.47x41.87 with 3px side rails, so the visible box is
+   299.47x47.87 at (left-3, top-3). Box colour = #002f9e + 70% black. */
+.wt-pill {
+  position: absolute;
+  width: 299.47px;
+  height: 47.87px;
+  box-sizing: border-box;
+  border-radius: 3px;
+  background: #000824;
+  --wt-shadow: -9px -21px 12.3px rgba(0, 0, 0, 0.25), -9px -2px 12.3px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--wt-shadow);
+  color: #fff;
+  z-index: 2;
+}
+
+/* Colours are taken from the design frame (box #002f9e + 70% black, bars
+   #002f9e + 54% black, all with the design overlay's tint baked in). */
+.wt-pill-week {
+  left: 186.04px;
+  top: 195.16px;
+  background: #000824;
+  --seg-off: #000936;
+  --seg-on: #002396;
+}
+
+.wt-pill-week .wt-seg {
+  background: var(--seg-off);
+}
+
+.wt-pill-week .wt-seg.is-on {
+  background: var(--seg-on);
+}
+
+.wt-pill-month {
+  left: 18.16px;
+  top: 293.98px;
+  background: #00030f;
+  --seg-off: #000032;
+  --seg-on: #00007c;
+}
+
+.wt-pill-month .wt-seg {
+  background: var(--seg-off);
+}
+
+.wt-pill-month .wt-seg.is-on {
+  background: var(--seg-on);
+}
+
+/* 15 segments, each 16.23x21.87, 2px gap. The first N are bright.
+   The label is drawn over the bar, not next to it. */
+.wt-pill-bar {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  width: 271.45px;
+  height: 21.87px;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.wt-seg {
+  flex: 1;
+  height: 21.87px;
+  border-radius: 1.5px;
+  background: #001649;
+}
+
+.wt-seg.is-on {
+  background: #002f9e;
+}
+
+/* The lit segments switch on one after the other, from left to right. The
+   delay comes from --i, set on each segment that just turned on. The class
+   wt-seg-grow is only on segments that changed in this render, so a click
+   never plays the bar from zero again. */
+.wt-seg.is-on.wt-seg-grow {
+  animation: wt-seg-on 200ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+@keyframes wt-seg-on {
+  from {
+    background-color: var(--seg-off, #001649);
+  }
+  to {
+    background-color: var(--seg-on, #002f9e);
+  }
+}
+
+/* The label is drawn over the bar, not next to it. Doto 800 13px. */
+.wt-pill-label {
+  position: absolute;
+  left: 22.29px;
+  top: 15.93px;
+  font-family: "Doto", "Courier New", monospace;
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 16px;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- cards ---------- */
+
+.wt-card {
+  position: absolute;
+  width: 278px;
+  box-sizing: border-box;
+  padding: 16px 26px 16px;
+  background: linear-gradient(140deg, #2c4c9e 0%, #3c5ca8 45%, #33529f 100%);
+  color: #fff;
+  --wt-shadow: -9px -21px 12px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--wt-shadow);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  user-select: none;
+  z-index: 3;
+}
+
+/* A card rises a little under the pointer, before the grab. */
+.wt-card:hover:not(.wt-dragging) {
+  --wt-shadow: -14px -30px 18px rgba(0, 0, 0, 0.34);
+  scale: 1.012;
+}
+
+/* Card gradients follow the design frame: the overlay tint is baked in, so
+   the cards stay deep blue and the text stays white. */
+.wt-card-weekly {
+  left: 917.82px;
+  top: 162.01px;
+  min-height: 253px;
+  --wt-rot: 13.04deg;
+  background: linear-gradient(135deg, #1f3e96 0%, #2e4f9f 22%, #3d5ca8 50%, #3757a5 78%, #33529f 100%);
+}
+
+.wt-card-monthly {
+  left: 556.98px;
+  top: 118.03px;
+  min-height: 280px;
+  --wt-rot: -12.05deg;
+  background: linear-gradient(100deg, #3a5ca8 0%, #3355a2 28%, #10308a 60%, #08278a 82%, #072886 100%);
+}
+
+.wt-card-projects {
+  left: 633.27px;
+  top: 487.99px;
+  min-height: 253px;
+  --wt-rot: 10.3deg;
+  background: linear-gradient(100deg, #3354a2 0%, #1b3a91 25%, #0a2988 55%, #072886 100%);
+}
+
+.wt-card.wt-editing {
+  cursor: default;
+}
+
+.wt-card-title {
+  margin: 0 0 33px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 31.67px;
+  font-weight: 400;
+  line-height: 40px;
+  color: #fff;
+}
+
+.wt-goals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wt-goal-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 17px;
+  font-size: 13.2px;
+  line-height: 17px;
+  color: #fff;
+}
+
+.wt-goal-text {
+  position: relative;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 220ms ease;
+}
+
+/* The strike line is drawn as a bar that grows from the left, so a newly
+   done goal is crossed out left to right. */
+.wt-goal-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.wt-goal-text.is-done {
+  opacity: 0.65;
+}
+
+.wt-goal-text.is-done::after {
+  transform: scaleX(1);
+}
+
+.wt-goal-text.is-done.wt-strike-in::after {
+  animation: wt-strike 320ms ease-out both;
+}
+
+@keyframes wt-strike {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Unticking a goal takes the line back, again from the left. */
+.wt-goal-text.wt-unstrike::after {
+  animation: wt-unstrike 260ms ease-in both;
+}
+
+@keyframes wt-unstrike {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.wt-empty {
+  font-size: 13.2px;
+  line-height: 17px;
+  opacity: 0.8;
+}
+
+.wt-more {
+  font-size: 13.2px;
+  line-height: 17px;
+  color: #cdd8fb;
+}
+
+.wt-more-btn:hover {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.wt-card .wt-checkbox {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  flex: none;
+  position: relative;
+  width: 13px;
+  height: 13px;
+  min-width: 13px;
+  min-height: 13px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1.6px solid #fff !important;
+  border-radius: 3px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  display: inline-block;
+  font-size: 0;
+  line-height: 0;
+}
+
+.wt-card .wt-checkbox:hover {
+  background: rgba(255, 255, 255, 0.25) !important;
+}
+
+.wt-card .wt-checkbox.is-done {
+  background: #fff !important;
+}
+
+.wt-card .wt-checkbox.is-done::after {
+  content: "";
+  position: absolute;
+  left: 3.4px;
+  top: 0.4px;
+  width: 3.4px;
+  height: 7px;
+  border: solid #3c5aa6;
+  border-width: 0 1.8px 1.8px 0;
+  transform: rotate(45deg);
+}
+
+.wt-card-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.wt-card .wt-link-btn,
+.wt-canvas .wt-link-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: inline;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: auto;
+  height: auto !important;
+  min-height: 0 !important;
+  min-width: 0;
+  font-family: inherit !important;
+  font-size: 13.2px !important;
+  font-weight: 400 !important;
+  line-height: 17px !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  color: #fff !important;
+  cursor: pointer;
+}
+
+.wt-card .wt-link-btn:hover,
+.wt-canvas .wt-link-btn:hover {
+  text-decoration: underline;
+}
+
+.wt-goal-edit {
+  gap: 6px;
+}
+
+/* Goal rows can be dragged in edit mode to reorder them in the note. */
+.wt-goal-edit[draggable="true"] {
+  cursor: grab;
+}
+
+.wt-goal-edit.wt-goal-dragging {
+  opacity: 0.55;
+  cursor: grabbing;
+}
+
+.wt-goal-edit.wt-goal-over {
+  outline: 1px dashed rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.wt-card .wt-input {
+  flex: 1;
+  min-width: 0;
+  height: 22px !important;
+  padding: 2px 6px !important;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  border-radius: 4px !important;
+  background: rgba(4, 10, 48, 0.3) !important;
+  background-color: rgba(4, 10, 48, 0.3) !important;
+  color: #fff !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  line-height: 17px !important;
+  box-shadow: none !important;
+}
+
+.wt-card .wt-input:focus {
+  outline: none !important;
+  border-color: #fff !important;
+  box-shadow: 0 0 0 1px #fff !important;
+}
+
+.wt-card .wt-input::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.wt-add-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.wt-card .wt-delete-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  flex: none;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 2px !important;
+  margin: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  color: #fff !important;
+  cursor: pointer;
+}
+
+.wt-card .wt-delete-btn:hover {
+  opacity: 0.7;
+}
+
+.wt-project-row {
+  cursor: pointer;
+}
+
+.wt-project-row:hover .wt-project-name {
+  text-decoration: underline;
+}
+
+/* ---------- phone ---------- */
+
+.wt-phone {
+  position: absolute;
+  left: 945.33px;
+  top: 540.3px;
+  width: 264.65px;
+  height: 573.07px;
+  box-sizing: border-box;
+  padding: 78.45px 20px 0 19.92px;
+  border-radius: 23px;
+  background: linear-gradient(150deg, #00055c 0%, #000c60 30%, #0b2a86 70%, #0c2f8c 100%);
+  border: 3px solid rgba(200, 212, 240, 0.8);
+  --wt-shadow: -9px -21px 12px rgba(0, 0, 0, 0.25);
+  box-shadow:
+    inset 0 0 0 3px rgba(8, 13, 40, 0.95),
+    inset 0 0 0 6px rgba(20, 34, 96, 0.55),
+    var(--wt-shadow);
+  --wt-rot: 37.654deg;
+  transform-origin: center center;
+  font-family: "Doto", "Courier New", monospace;
+  font-weight: 800;
+  color: #fff;
+  z-index: 4;
+  overflow: hidden;
+}
+
+.wt-phone::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 54px;
+  width: 76px;
+  height: 20px;
+  border-radius: 12px;
+  background: #0a0e2c;
+  box-shadow: inset 0 0 0 1px rgba(120, 150, 255, 0.25);
+}
+
+.wt-phone-clock {
+  font-size: 49px;
+  line-height: 59px;
+  letter-spacing: 0;
+  margin: 0 0 19px;
+  white-space: pre-line;
+  font-family: "Doto", "Courier New", monospace;
+  font-weight: 800;
+}
+
+.wt-phone-label {
+  font-size: 19.92px;
+  line-height: 24px;
+  margin: 0 0 24px;
+}
+
+.wt-phone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11.2px;
+}
+
+.wt-phone-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  height: 33.96px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  background: rgba(6, 12, 46, 0.55);
+  border: 1px solid rgba(120, 150, 255, 0.35);
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.wt-phone-activity {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wt-phone-duration {
+  flex: none;
+}
+
+.wt-phone-empty {
+  font-size: 15px;
+  line-height: 24px;
+  opacity: 0.8;
+}
+
+/* ---------- placeholder page ---------- */
+
+.wt-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(95% 85% at 36% 16%, rgba(34, 46, 255, 0.9) 0%, rgba(22, 33, 228, 0.85) 22%, rgba(10, 22, 175, 0.5) 48%, rgba(0, 30, 150, 0) 72%),
+    #002f9e;
+  color: #fff;
+  font-family: "Chelsea Market", "Comic Sans MS", cursive;
+  text-align: center;
+}
+
+.wt-placeholder-title {
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.wt-placeholder-text {
+  font-size: 16px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.wt-placeholder .wt-back-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  margin-top: 12px;
+  padding: 10px 22px !important;
+  border: 2px solid #fff !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  height: auto !important;
+  color: #fff !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+  cursor: pointer;
+}
+
+.wt-placeholder .wt-back-btn:hover {
+  background: #fff !important;
+  color: #0b2fd6 !important;
+}

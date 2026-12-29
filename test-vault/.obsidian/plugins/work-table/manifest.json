@@ -1,0 +1,9 @@
+{
+  "id": "work-table",
+  "name": "Work Table",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Home page for your vault: goals, projects and focus time.",
+  "author": "Work Table",
+  "isDesktopOnly": false
+}

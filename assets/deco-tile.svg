@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="306.62" height="318.92" viewBox="0 0 306.62 318.92">
+  <defs>
+    <filter id="fx0" x="-27.49" y="-146.85" width="246.66" height="314.08" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset in="hardAlpha" dx="-16.33" dy="-7.26" result="fx0_offset1"/>
+      <feGaussianBlur in="fx0_offset1" stdDeviation="5.58" result="fx0_blur2"/>
+      <feComposite in="fx0_blur2" in2="hardAlpha" operator="out" result="fx0_knockout3"/>
+      <feFlood flood-color="#000000" flood-opacity="0.25" result="fx0_color5"/>
+      <feComposite in="fx0_color5" in2="fx0_knockout3" operator="in" result="fx0_dropShadow4"/>
+      <feBlend mode="normal" in="fx0_dropShadow4" in2="BackgroundImageFix" result="fx0_dropShadowBlend6"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="fx0_dropShadowBlend6" result="fx0_shape7"/>
+    </filter>
+  </defs>
+  <g transform="translate(44.35, 140.79) rotate(12.94, 63.52, 81.66)" filter="url(#fx0)">
+    <g transform="translate(0, 0)">
+      <path d="M92.14 0L4.54 0C2.03 0 0 2.03 0 4.54L0 158.79C0 161.3 2.03 163.33 4.54 163.33L122.5 163.33C125 163.33 127.03 161.3 127.03 158.79L127.03 34.9L92.14 0Z" fill-rule="evenodd" fill="#0e3cb4"/>
+    </g>
+    <g transform="translate(92.14, 0) rotate(180, 17.45, 17.45)">
+      <path d="M34.9 34.9L0 0L30.36 0C32.87 0 34.9 2.03 34.9 4.54L34.9 34.9Z" fill-rule="evenodd" fill="#0e3cb4"/>
+      <path d="M34.9 34.9L0 0L30.36 0C32.87 0 34.9 2.03 34.9 4.54L34.9 34.9Z" fill-rule="evenodd" fill="#000000" fill-opacity="0.09"/>
+    </g>
+  </g>
+</svg>
