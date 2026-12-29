@@ -1,1 +1,0 @@
-Notes for learning Rust.
